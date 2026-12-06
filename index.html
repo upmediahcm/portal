@@ -1,0 +1,2269 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UPMEDIA — Cổng Quản Lý Nội Bộ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030304;
+      --bg-soft: #0b0c10;
+      --card: linear-gradient(160deg, #16181f 0%, #0b0c10 100%);
+      --card-hover: linear-gradient(160deg, #1e212b 0%, #101218 100%);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text: #ffffff;
+      --text-muted: #b4bac5;
+      --primary: #717784;
+      --primary-hover: #8a909e;
+      --primary-soft: rgba(255, 255, 255, 0.08);
+      --intern: #10b981;
+      --intern-soft: rgba(16, 185, 129, 0.16);
+      --leader: #f59e0b;
+      --leader-soft: rgba(245, 158, 11, 0.16);
+      --admin: #ec4899;
+      --admin-soft: rgba(236, 72, 153, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --success: #22c55e;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 24px 55px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(900px 480px at 50% -12%, rgba(255, 255, 255, 0.08), transparent 62%),
+        radial-gradient(700px 420px at 90% 10%, rgba(160, 170, 190, 0.05), transparent 55%),
+        #000000;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= LOGIN SCREEN ================= */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--card);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #9ca3af 0%, #525866 55%, #323640 100%);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: #ffffff;
+      letter-spacing: -0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 4px 0 #1b1d23,
+        0 10px 24px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .login-heading {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .login-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      background: #07080b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.7), 0 0 0 3px rgba(255, 255, 255, 0.12);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .toggle-pw:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      white-space: nowrap;
+      position: relative;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #b8c0cc 0%, #868f9e 50%, #646c7a 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.36);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+      box-shadow:
+        0 4px 0 #313640,
+        0 10px 24px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.07);
+      box-shadow:
+        0 6px 0 #313640,
+        0 14px 28px rgba(0, 0, 0, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .btn-primary:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #313640,
+        0 4px 10px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-secondary {
+      background: linear-gradient(180deg, #8b93a1 0%, #626976 52%, #474d58 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.68);
+      box-shadow:
+        0 4px 0 #23272e,
+        0 8px 18px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+      box-shadow:
+        0 6px 0 #23272e,
+        0 12px 22px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(2px);
+      box-shadow:
+        0 2px 0 #23272e,
+        0 4px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .btn-success {
+      background: linear-gradient(180deg, #c2cad6 0%, #8f98a7 50%, #6c7483 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+      box-shadow:
+        0 4px 0 #343943,
+        0 10px 22px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .btn-success:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, #6e454a 0%, #4b2b2f 52%, #361d20 100%);
+      color: #ffffff;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      box-shadow:
+        0 3px 0 #1f1012,
+        0 6px 14px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-danger:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.12);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 9px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 13px;
+      font-size: 15px;
+    }
+
+    .error-box {
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .login-footer {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ================= APP SHELL ================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(5, 5, 7, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .user-meta {
+      text-align: right;
+    }
+
+    .user-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .user-title {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    .role-intern {
+      background: var(--intern-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .role-leader {
+      background: var(--leader-soft);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .role-admin {
+      background: var(--admin-soft);
+      color: #f472b6;
+      border: 1px solid rgba(236, 72, 153, 0.35);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+
+    /* ================= HERO & SAVE BANNER ================= */
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+
+    .hero h1 {
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 4px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #0a0b0e;
+      border: 1px solid var(--border);
+      color: #ffffff;
+      padding: 10px 14px 10px 38px;
+      border-radius: 12px;
+      font-size: 14px;
+      outline: none;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .search-box input:focus {
+      border-color: rgba(255, 255, 255, 0.4);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .save-banner {
+      background: linear-gradient(160deg, #1b1d24 0%, #0e1015 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+
+    .save-banner.synced {
+      background: linear-gradient(160deg, #14161b 0%, #0a0b0e 100%);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .save-banner-text {
+      font-size: 13.5px;
+    }
+
+    .save-banner-text strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    /* ================= SECTION & LINK CARDS ================= */
+    .section {
+      margin-bottom: 34px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .link-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow:
+        0 14px 30px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .link-card:hover {
+      transform: translateY(-4px);
+      background: var(--card-hover);
+      border-color: rgba(255, 255, 255, 0.3);
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .link-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #3a3f4b 0%, #23262e 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.5);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .link-card.leader-card .card-icon {
+      background: linear-gradient(180deg, #4b4330 0%, #2d271a 100%);
+      color: #fbbf24;
+    }
+
+    .link-card.commission-card {
+      grid-column: span 2;
+      background: linear-gradient(160deg, #1b1e27 0%, #0d0f14 100%);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    @media (max-width: 640px) {
+      .link-card.commission-card {
+        grid-column: span 1;
+      }
+    }
+
+    .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      letter-spacing: -0.1px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-actions .btn {
+      flex: 1;
+      min-width: 130px;
+    }
+
+    /* ================= ADMIN PANEL ================= */
+    .admin-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: #07080b;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, #838a97 0%, #525864 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-box {
+      background: linear-gradient(180deg, #13151b 0%, #090a0d 100%);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .toolbar-left .form-input,
+    .toolbar-left .form-select {
+      max-width: 240px;
+      padding: 9px 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #08090c;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 13px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      background: #111318;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .dot.active { background: var(--success); }
+    .dot.locked { background: var(--danger); }
+
+    .pw-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+
+    /* ================= MODAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.82);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 500px;
+      background: linear-gradient(160deg, #171920 0%, #0b0c10 100%);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+
+    .close-btn:hover { color: var(--text); }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    /* ================= TOAST ================= */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      animation: slideIn 0.2s ease;
+    }
+
+    .toast.success { border-left: 4px solid var(--success); }
+    .toast.error { border-left: 4px solid var(--danger); }
+    .toast.info { border-left: 4px solid var(--primary); }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ================= RESPONSIVE (PC, TABLET & MOBILE) ================= */
+    @media (max-width: 768px) {
+      .topbar-inner {
+        padding: 12px 16px;
+        gap: 12px;
+      }
+
+      .user-pill {
+        width: 100%;
+        justify-content: space-between;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+      }
+
+      .user-meta {
+        text-align: left;
+        flex: 1;
+        min-width: 120px;
+      }
+
+      .container {
+        padding: 20px 14px 48px;
+      }
+
+      .hero {
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+
+      .search-box {
+        max-width: 100%;
+      }
+
+      .save-banner {
+        padding: 14px;
+      }
+
+      .save-banner > div:last-child,
+      .save-banner #saveHtmlBtn {
+        width: 100%;
+      }
+
+      .admin-panel {
+        padding: 18px 14px;
+        border-radius: 16px;
+      }
+
+      .tabs {
+        width: 100%;
+      }
+
+      .tab-btn {
+        flex: 1;
+        text-align: center;
+        padding: 9px 10px;
+        font-size: 13px;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .toolbar-left {
+        flex-direction: column;
+      }
+
+      .toolbar-left .form-input,
+      .toolbar-left .form-select {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      #addUserBtn,
+      #addLinkBtn {
+        width: 100%;
+      }
+
+      .toast-container {
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .login-wrapper {
+        padding: 16px;
+      }
+
+      .login-card {
+        padding: 26px 20px;
+        border-radius: 20px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .link-card {
+        padding: 16px;
+      }
+
+      .card-actions .btn {
+        flex: 1 1 100%;
+        min-width: 0;
+        min-height: 44px;
+      }
+
+      .modal {
+        padding: 20px 16px;
+        border-radius: 16px;
+      }
+
+      .modal-actions {
+        flex-direction: column-reverse;
+      }
+
+      .modal-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- EMBEDDED DATA STORE (Cập nhật trực tiếp khi Admin lưu file HTML) -->
+  <script id="app-data" type="application/json">
+{
+  "version": 1,
+  "updatedAt": "2026-12-07T02:20:00.000Z",
+  "users": [
+    {
+      "id": "u_admin_1",
+      "username": "admin",
+      "password": "Admin@123",
+      "fullName": "Quản Trị Viên",
+      "position": "System Admin",
+      "role": "admin",
+      "active": true
+    },
+    {
+      "id": "u_leader_1",
+      "username": "leader",
+      "password": "Leader@123",
+      "fullName": "Trưởng Nhóm",
+      "position": "Team Leader",
+      "role": "leader",
+      "active": true
+    },
+    {
+      "id": "u_intern_1",
+      "username": "intern",
+      "password": "Intern@123",
+      "fullName": "Thực Tập Sinh",
+      "position": "Marketing Intern",
+      "role": "intern",
+      "active": true
+    }
+  ],
+  "links": [
+    {
+      "id": "lnk_1",
+      "title": "TÀI LIỆU ĐÀO TẠO",
+      "desc": "SOP & hướng dẫn quy trình CRM nội bộ",
+      "url": "https://upmediahcm.github.io/SOP/#crm",
+      "minRole": "intern",
+      "category": "Tài liệu & Quy trình",
+      "icon": "book"
+    },
+    {
+      "id": "lnk_2",
+      "title": "BÁO GIÁ DỊCH VỤ",
+      "desc": "Bảng báo giá các gói dịch vụ UPMEDIA",
+      "url": "https://upmediahcm.github.io/baogia/",
+      "minRole": "intern",
+      "category": "Tài liệu & Quy trình",
+      "icon": "briefcase"
+    },
+    {
+      "id": "lnk_3",
+      "title": "SẢN PHẨM DEMO",
+      "desc": "Kho sản phẩm mẫu gửi khách hàng tham khảo",
+      "url": "https://drive.google.com/drive/mobile/folders/1d933OEozXaLEumgqJ6u2XHi0CYHDu73n",
+      "minRole": "intern",
+      "category": "Kho Media & Demo",
+      "icon": "video"
+    },
+    {
+      "id": "lnk_4",
+      "title": "HẬU TRƯỜNG",
+      "desc": "Tư liệu quay dựng & hoạt động hậu trường",
+      "url": "https://drive.google.com/drive/folders/1Fd1HHhrQUaEemk4xgCEnC-u9VA7EFb8c?usp=sharing",
+      "minRole": "intern",
+      "category": "Kho Media & Demo",
+      "icon": "camera"
+    },
+    {
+      "id": "lnk_5",
+      "title": "Ý TƯỞNG SOCIAL NỘI BỘ",
+      "desc": "Sheet tổng hợp & đề xuất content social",
+      "url": "https://docs.google.com/spreadsheets/d/1iQaRZJvsa04W5g3hglChHKb-nLQUiCkhU3tUzqaOQb0/edit?usp=sharing",
+      "minRole": "intern",
+      "category": "Social & Cộng đồng",
+      "icon": "bulb"
+    },
+    {
+      "id": "lnk_6",
+      "title": "DANH SÁCH CÁC NHÓM FB",
+      "desc": "Danh sách group Facebook phục vụ seeding & booking",
+      "url": "https://docs.google.com/spreadsheets/d/1QIJ1uOThU2DaeW2yCcZuBF09GJDgBMwlsQMNHLy3guQ/edit?usp=sharing",
+      "minRole": "intern",
+      "category": "Social & Cộng đồng",
+      "icon": "users"
+    },
+    {
+      "id": "lnk_7",
+      "title": "BÁO LỊCH NGHỈ",
+      "desc": "Form đăng ký xin nghỉ phép / báo lịch vắng mặt",
+      "url": "https://forms.gle/gy7eHZK6tr8eP7pC7",
+      "minRole": "intern",
+      "category": "Nhân sự & Hành chính",
+      "icon": "calendar"
+    },
+    {
+      "id": "lnk_8",
+      "title": "HOA HỒNG DỰ ÁN",
+      "desc": "Khai báo và theo dõi bảng hoa hồng dự án",
+      "minRole": "intern",
+      "category": "Hoa hồng & Thu nhập",
+      "icon": "coin",
+      "subLinks": [
+        {
+          "label": "ĐIỀN HOA HỒNG",
+          "url": "https://forms.gle/JoxcTiYZtDRiWt4c8",
+          "style": "primary"
+        },
+        {
+          "label": "XEM BẢNG HOA HỒNG",
+          "url": "https://docs.google.com/spreadsheets/d/1uqOoC_Sgkgb1cVMVmDrF4TfsEdV06pw7PiR6DJSik9Y/edit?usp=sharing",
+          "style": "secondary"
+        }
+      ]
+    },
+    {
+      "id": "lnk_9",
+      "title": "BẢN QUẢN LÝ CHUNG JOB",
+      "desc": "Bảng tổng hợp tiến độ, phân công và theo dõi Job (Leader & Admin)",
+      "url": "https://docs.google.com/spreadsheets/d/10M5VZtd-9iRo-E2Gu_gk4TUcV3VNxc_XxlCaYuXn7qQ/edit?usp=sharing",
+      "minRole": "leader",
+      "category": "Quản lý Leader",
+      "icon": "chart"
+    }
+  ]
+}
+  </script>
+
+  <!-- ================= LOGIN VIEW ================= -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <div class="brand-lockup">
+        <div class="brand-logo">UP</div>
+        <div>
+          <div class="brand-title">UPMEDIA PORTAL</div>
+          <div class="brand-sub">Hệ thống quản lý tài nguyên nội bộ</div>
+        </div>
+      </div>
+
+      <h2 class="login-heading">Đăng nhập hệ thống</h2>
+      <p class="login-desc">Vui lòng nhập tài khoản được Admin cấp để truy cập đúng phân quyền.</p>
+
+      <div id="loginError" class="error-box hidden"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" class="form-input" type="text" placeholder="Nhập tên đăng nhập..." autocomplete="username" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="loginPassword">Mật khẩu</label>
+          <div class="input-wrap">
+            <input id="loginPassword" class="form-input" type="password" placeholder="Nhập mật khẩu..." autocomplete="current-password" required style="padding-right: 60px;" />
+            <button type="button" class="toggle-pw" id="toggleLoginPw">Hiện</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 8px;">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="login-footer">
+        Phân quyền 3 cấp: <strong>Intern</strong> · <strong>Leader</strong> · <strong>Admin</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= APP VIEW ================= -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-lockup" style="margin-bottom: 0;">
+          <div class="brand-logo" style="width: 38px; height: 38px; font-size: 15px;">UP</div>
+          <div>
+            <div class="brand-title" style="font-size: 16px;">UPMEDIA PORTAL</div>
+            <div class="brand-sub" style="font-size: 11.5px;">Không gian làm việc nội bộ</div>
+          </div>
+        </div>
+
+        <div class="user-pill">
+          <div class="user-meta">
+            <div class="user-name" id="navUserName">—</div>
+            <div class="user-title" id="navUserPosition">—</div>
+          </div>
+          <span id="navRoleBadge" class="role-badge role-intern">INTERN</span>
+          <button type="button" id="logoutBtn" class="btn btn-secondary btn-sm">Đăng xuất</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Admin Save Banner -->
+      <div id="adminSaveBanner" class="save-banner synced hidden">
+        <div class="save-banner-text">
+          <strong id="saveBannerTitle">Dữ liệu đã đồng bộ với file HTML</strong>
+          <span id="saveBannerDesc">Mọi thay đổi nhân sự, mật khẩu và phân quyền có thể lưu trực tiếp thành file HTML mới để chia sẻ.</span>
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" id="saveHtmlBtn" class="btn btn-success btn-sm">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="btnSaveG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#b8c0cc"/>
+                </linearGradient>
+              </defs>
+              <path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="url(#btnSaveG)"/>
+              <rect x="7" y="3" width="8" height="6" rx="1" fill="#3f4652"/>
+              <rect x="7" y="13" width="10" height="6" rx="1" fill="#272b33"/>
+            </svg>
+            Lưu cập nhật vào file HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="hero">
+        <div>
+          <h1 id="welcomeHeading">Xin chào!</h1>
+          <p id="welcomeSub">Chọn công cụ hoặc tài liệu bạn cần truy cập bên dưới.</p>
+        </div>
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <circle cx="11" cy="11" r="7" stroke="#d1d5db" stroke-width="2.4" fill="rgba(255,255,255,0.12)"/>
+              <path d="M16.5 16.5L21 21" stroke="#f3f4f6" stroke-width="2.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <input id="linkSearchInput" type="text" placeholder="Tìm nhanh tài liệu, link..." />
+        </div>
+      </div>
+
+      <!-- Links Container -->
+      <div id="linksContainer"></div>
+
+      <!-- Admin Management Section -->
+      <section id="adminSection" class="admin-panel hidden">
+        <div class="admin-top">
+          <div>
+            <h2 style="font-size: 19px; font-weight: 800;">Quản Trị Hệ Thống (ADMIN)</h2>
+            <p style="font-size: 13px; color: var(--text-muted);">Thêm, sửa, xóa nhân viên, phân quyền Intern / Leader / Admin và quản lý đường dẫn.</p>
+          </div>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" data-tab="users">Nhân viên &amp; Phân quyền</button>
+            <button type="button" class="tab-btn" data-tab="links">Quản lý Link</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Users -->
+        <div id="tabUsers">
+          <div class="stats-row" id="userStats"></div>
+
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="userSearchInput" class="form-input" type="text" placeholder="Tìm tên, username, chức vụ..." />
+              <select id="userRoleFilter" class="form-select" style="max-width: 180px;">
+                <option value="all">Tất cả cấp độ</option>
+                <option value="intern">Cấp 1: INTERN</option>
+                <option value="leader">Cấp 2: LEADER</option>
+                <option value="admin">Cấp 3: ADMIN</option>
+              </select>
+            </div>
+            <button type="button" id="addUserBtn" class="btn btn-primary btn-sm">+ Thêm nhân viên</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nhân viên</th>
+                  <th>Tên đăng nhập</th>
+                  <th>Mật khẩu</th>
+                  <th>Cấp độ quyền</th>
+                  <th>Trạng thái</th>
+                  <th style="text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tab 2: Links -->
+        <div id="tabLinks" class="hidden">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <span style="font-size: 13px; color: var(--text-muted); align-self: center;">
+                Admin có thể chỉnh sửa URL hoặc thêm nút mới cho các cấp độ.
+              </span>
+            </div>
+            <button type="button" id="addLinkBtn" class="btn btn-primary btn-sm">+ Thêm nút / Link</button>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tiêu đề nút</th>
+                  <th>Nhóm</th>
+                  <th>Quyền tối thiểu</th>
+                  <th>Đường dẫn (URL)</th>
+                  <th style="text-align: right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="linksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ================= USER MODAL ================= -->
+  <div id="userModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="userModalTitle">Thêm nhân viên</h3>
+        <button type="button" class="close-btn" data-close="userModal">&times;</button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="editUserId" />
+        <div class="form-group">
+          <label class="form-label" for="uFullName">Họ và tên *</label>
+          <input id="uFullName" class="form-input" type="text" placeholder="VD: Nguyễn Văn A" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uPosition">Chức vụ *</label>
+          <input id="uPosition" class="form-input" type="text" placeholder="VD: Content Intern, Video Leader..." required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uUsername">Tên đăng nhập *</label>
+          <input id="uUsername" class="form-input" type="text" placeholder="VD: nguyenvana (không dấu, viết liền)" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uPassword">Mật khẩu *</label>
+          <div class="input-wrap">
+            <input id="uPassword" class="form-input" type="text" placeholder="Nhập mật khẩu..." required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uRole">Cấp độ phân quyền *</label>
+          <select id="uRole" class="form-select" required>
+            <option value="intern">Cấp 1 — INTERN</option>
+            <option value="leader">Cấp 2 — LEADER</option>
+            <option value="admin">Cấp 3 — ADMIN</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="uActive">Trạng thái tài khoản</label>
+          <select id="uActive" class="form-select">
+            <option value="true">Đang hoạt động</option>
+            <option value="false">Tạm khóa</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="userModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= LINK MODAL ================= -->
+  <div id="linkModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="linkModalTitle">Thêm nút / Link</h3>
+        <button type="button" class="close-btn" data-close="linkModal">&times;</button>
+      </div>
+      <form id="linkForm">
+        <input type="hidden" id="editLinkId" />
+        <div class="form-group">
+          <label class="form-label" for="lTitle">Tên nút *</label>
+          <input id="lTitle" class="form-input" type="text" placeholder="VD: TÀI LIỆU MỚI" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lDesc">Mô tả ngắn</label>
+          <input id="lDesc" class="form-input" type="text" placeholder="Mô tả chức năng của nút..." />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lCategory">Nhóm hiển thị *</label>
+          <input id="lCategory" class="form-input" type="text" placeholder="VD: Tài liệu & Quy trình" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lIcon">Biểu tượng 3D</label>
+          <select id="lIcon" class="form-select">
+            <option value="book">Sách / Tài liệu 3D</option>
+            <option value="briefcase">Cặp hồ sơ / Báo giá 3D</option>
+            <option value="video">Video / Demo 3D</option>
+            <option value="camera">Máy ảnh / Hậu trường 3D</option>
+            <option value="bulb">Ý tưởng / Bóng đèn 3D</option>
+            <option value="users">Nhóm / Cộng đồng 3D</option>
+            <option value="calendar">Lịch / Nhân sự 3D</option>
+            <option value="coin">Hoa hồng / Tài chính 3D</option>
+            <option value="chart">Biểu đồ / Quản lý 3D</option>
+            <option value="link">Liên kết 3D</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lMinRole">Quyền truy cập tối thiểu *</label>
+          <select id="lMinRole" class="form-select" required>
+            <option value="intern">Cấp 1 — INTERN trở lên</option>
+            <option value="leader">Cấp 2 — LEADER trở lên</option>
+            <option value="admin">Cấp 3 — Chỉ ADMIN</option>
+          </select>
+        </div>
+        <div class="form-group" id="singleUrlGroup">
+          <label class="form-label" for="lUrl">Đường dẫn URL *</label>
+          <input id="lUrl" class="form-input" type="url" placeholder="https://..." />
+        </div>
+        <div id="subLinksNote" class="hidden" style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">
+          Nút này có 2 đường dẫn con (Điền hoa hồng &amp; Xem bảng hoa hồng). Bạn có thể sửa URL từng mục bên dưới:
+          <div class="form-group" style="margin-top: 10px;">
+            <label class="form-label" for="lSubUrl1">URL 1 (ĐIỀN HOA HỒNG)</label>
+            <input id="lSubUrl1" class="form-input" type="url" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="lSubUrl2">URL 2 (XEM BẢNG HOA HỒNG)</label>
+            <input id="lSubUrl2" class="form-input" type="url" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="linkModal">Hủy</button>
+          <button type="submit" class="btn btn-primary">Lưu đường dẫn</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Capture pristine HTML before any DOM mutations so saving produces a clean self-contained file.
+      const PRISTINE_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const STORAGE_KEY = 'upmedia_portal_data_v1';
+      const SESSION_KEY = 'upmedia_portal_session_v1';
+
+      const ROLE_LEVEL = { intern: 1, leader: 2, admin: 3 };
+      const ROLE_LABEL = {
+        intern: 'Cấp 1: INTERN',
+        leader: 'Cấp 2: LEADER',
+        admin: 'Cấp 3: ADMIN'
+      };
+
+      let appData = loadInitialData();
+      let currentUser = null;
+      let hasUnsavedFileChanges = false;
+      const revealedPasswords = new Set();
+
+      // DOM refs
+      const loginView = document.getElementById('loginView');
+      const appView = document.getElementById('appView');
+      const loginForm = document.getElementById('loginForm');
+      const loginUsername = document.getElementById('loginUsername');
+      const loginPassword = document.getElementById('loginPassword');
+      const loginError = document.getElementById('loginError');
+      const toggleLoginPw = document.getElementById('toggleLoginPw');
+
+      const navUserName = document.getElementById('navUserName');
+      const navUserPosition = document.getElementById('navUserPosition');
+      const navRoleBadge = document.getElementById('navRoleBadge');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      const adminSaveBanner = document.getElementById('adminSaveBanner');
+      const saveBannerTitle = document.getElementById('saveBannerTitle');
+      const saveBannerDesc = document.getElementById('saveBannerDesc');
+      const saveHtmlBtn = document.getElementById('saveHtmlBtn');
+
+      const welcomeHeading = document.getElementById('welcomeHeading');
+      const welcomeSub = document.getElementById('welcomeSub');
+      const linkSearchInput = document.getElementById('linkSearchInput');
+      const linksContainer = document.getElementById('linksContainer');
+
+      const adminSection = document.getElementById('adminSection');
+      const userStats = document.getElementById('userStats');
+      const userSearchInput = document.getElementById('userSearchInput');
+      const userRoleFilter = document.getElementById('userRoleFilter');
+      const usersTableBody = document.getElementById('usersTableBody');
+      const addUserBtn = document.getElementById('addUserBtn');
+
+      const linksTableBody = document.getElementById('linksTableBody');
+      const addLinkBtn = document.getElementById('addLinkBtn');
+
+      // Modals
+      const userModal = document.getElementById('userModal');
+      const userForm = document.getElementById('userForm');
+      const linkModal = document.getElementById('linkModal');
+      const linkForm = document.getElementById('linkForm');
+
+      function loadInitialData() {
+        const embeddedRaw = document.getElementById('app-data').textContent.trim();
+        const embedded = JSON.parse(embeddedRaw);
+        try {
+          const cachedRaw = localStorage.getItem(STORAGE_KEY);
+          if (cachedRaw) {
+            const cached = JSON.parse(cachedRaw);
+            // Use cached data only if it is newer than the embedded file data
+            if (cached && cached.updatedAt && new Date(cached.updatedAt) > new Date(embedded.updatedAt)) {
+              hasUnsavedFileChanges = true;
+              return cached;
+            }
+          }
+        } catch (e) {
+          console.warn('Could not read localStorage:', e);
+        }
+        return embedded;
+      }
+
+      function persistData(markUnsaved = true) {
+        appData.version = (appData.version || 1) + 1;
+        appData.updatedAt = new Date().toISOString();
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        } catch (e) {
+          console.warn('Could not write localStorage:', e);
+        }
+        if (markUnsaved) {
+          hasUnsavedFileChanges = true;
+          updateSaveBanner();
+        }
+      }
+
+      function updateSaveBanner() {
+        if (!currentUser || currentUser.role !== 'admin') {
+          adminSaveBanner.classList.add('hidden');
+          return;
+        }
+        adminSaveBanner.classList.remove('hidden');
+        if (hasUnsavedFileChanges) {
+          adminSaveBanner.classList.remove('synced');
+          saveBannerTitle.textContent = 'Có thay đổi chưa được lưu vào file HTML';
+          saveBannerDesc.textContent = 'Nhấn "Lưu cập nhật vào file HTML" để ghi dữ liệu mới trực tiếp vào file HTML và phân phối cho nhân sự.';
+        } else {
+          adminSaveBanner.classList.add('synced');
+          saveBannerTitle.textContent = 'Dữ liệu đã đồng bộ với file HTML';
+          saveBannerDesc.textContent = 'Cập nhật gần nhất: ' + new Date(appData.updatedAt).toLocaleString('vi-VN');
+        }
+      }
+
+      async function saveUpdatedHtmlFile() {
+        const serialized = JSON.stringify(appData, null, 2).replace(/<\/script>/gi, '<\\/script>');
+        const updatedHtml = PRISTINE_HTML.replace(
+          /(<script id="app-data" type="application\/json">)[\s\S]*?(<\/script>)/i,
+          `$1\n${serialized}\n  $2`
+        );
+
+        // Try File System Access API first (works over localhost/https in Chromium)
+        if (window.showSaveFilePicker) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: 'upmedia-portal.html',
+              types: [{
+                description: 'HTML File',
+                accept: { 'text/html': ['.html'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(updatedHtml);
+            await writable.close();
+            hasUnsavedFileChanges = false;
+            updateSaveBanner();
+            showToast('Đã lưu cập nhật trực tiếp vào file HTML!', 'success');
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            // Fallback to blob download if SecurityError (e.g. file:// origin)
+          }
+        }
+
+        const blob = new Blob([updatedHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'upmedia-portal.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        hasUnsavedFileChanges = false;
+        updateSaveBanner();
+        showToast('Đã tải xuống file HTML đã cập nhật dữ liệu!', 'success');
+      }
+
+      function showToast(message, type = 'info') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.remove();
+        }, 3200);
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      const EMOJI_TO_ICON_KEY = {
+        '📘': 'book',
+        '💼': 'briefcase',
+        '🎬': 'video',
+        '📸': 'camera',
+        '💡': 'bulb',
+        '👥': 'users',
+        '🗓️': 'calendar',
+        '💰': 'coin',
+        '📊': 'chart',
+        '🔗': 'link'
+      };
+
+      function normalizeIconKey(raw) {
+        if (!raw) return 'link';
+        if (EMOJI_TO_ICON_KEY[raw]) return EMOJI_TO_ICON_KEY[raw];
+        return raw;
+      }
+
+      let svgUid = 0;
+      function render3DIcon(rawKey, size = 28) {
+        const key = normalizeIconKey(rawKey);
+        const uid = 'i3d_' + (++svgUid);
+        const defs = `
+          <defs>
+            <linearGradient id="${uid}_metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="48%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <linearGradient id="${uid}_dark" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6b7280"/>
+              <stop offset="100%" stop-color="#1f2937"/>
+            </linearGradient>
+            <linearGradient id="${uid}_accent" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="55%" stop-color="#d1d5db"/>
+              <stop offset="100%" stop-color="#4b5563"/>
+            </linearGradient>
+            <linearGradient id="${uid}_gold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+            <filter id="${uid}_sh" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="3" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.65"/>
+            </filter>
+          </defs>`;
+
+        const shapes = {
+          book: `
+            <path d="M8 7.5C8 5.8 9.3 4.5 11 4.5H27C28.7 4.5 30 5.8 30 7.5V27.5C30 29.2 28.7 30.5 27 30.5H11C9.3 30.5 8 29.2 8 27.5V7.5Z" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <path d="M6 6C6 4.3 7.3 3 9 3H25C26.7 3 28 4.3 28 6V26C28 27.7 26.7 29 25 29H9C7.3 29 6 27.7 6 26V6Z" fill="url(#${uid}_metal)"/>
+            <rect x="6" y="3" width="4.5" height="26" rx="2" fill="url(#${uid}_dark)"/>
+            <rect x="13" y="8" width="11" height="2.4" rx="1.2" fill="#1e293b" opacity="0.65"/>
+            <rect x="13" y="13" width="8" height="2.2" rx="1.1" fill="#1e293b" opacity="0.45"/>
+            <path d="M10.5 24.5H27.5V27C27.5 27.8 26.8 28.5 26 28.5H10.5V24.5Z" fill="#ffffff" opacity="0.75"/>`,
+          briefcase: `
+            <path d="M13 8V6.2C13 5 14 4 15.2 4H20.8C22 4 23 5 23 6.2V8" stroke="url(#${uid}_metal)" stroke-width="2.6" stroke-linecap="round"/>
+            <rect x="4" y="9" width="28" height="21" rx="4.5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <rect x="4" y="8" width="28" height="19" rx="4.5" fill="url(#${uid}_metal)"/>
+            <path d="M4 13.5C4 16 10 18 18 18C26 18 32 16 32 13.5V11C32 9 30.5 8 28.5 8H7.5C5.5 8 4 9 4 11V13.5Z" fill="url(#${uid}_accent)" opacity="0.9"/>
+            <rect x="15.5" y="15.5" width="5" height="4.5" rx="1.4" fill="#111827" stroke="#ffffff" stroke-width="1"/>`,
+          video: `
+            <rect x="4" y="7" width="28" height="23" rx="5.5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <rect x="4" y="5.5" width="28" height="21.5" rx="5.5" fill="url(#${uid}_metal)"/>
+            <rect x="6.5" y="8" width="23" height="16.5" rx="3.5" fill="#0f172a"/>
+            <path d="M15 11.8L23.5 16.3L15 20.8V11.8Z" fill="url(#${uid}_accent)" filter="url(#${uid}_sh)"/>`,
+          camera: `
+            <rect x="4" y="10" width="28" height="20" rx="5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <path d="M11 6.5H25L27 10H9L11 6.5Z" fill="url(#${uid}_metal)"/>
+            <rect x="4" y="9" width="28" height="18.5" rx="5" fill="url(#${uid}_metal)"/>
+            <circle cx="18" cy="18.2" r="6.8" fill="#111827" stroke="#ffffff" stroke-width="1.5"/>
+            <circle cx="18" cy="18.2" r="4.2" fill="url(#${uid}_dark)"/>
+            <circle cx="16.5" cy="16.6" r="1.4" fill="#ffffff" opacity="0.85"/>
+            <circle cx="27.5" cy="12.8" r="1.5" fill="#f8fafc"/>`,
+          bulb: `
+            <path d="M18 4C12.5 4 8.5 8.1 8.5 13.2C8.5 16.5 10.3 19.3 12.8 21.1C13.6 21.7 14 22.6 14 23.6V24.5H22V23.6C22 22.6 22.4 21.7 23.2 21.1C25.7 19.3 27.5 16.5 27.5 13.2C27.5 8.1 23.5 4 18 4Z" fill="url(#${uid}_gold)" filter="url(#${uid}_sh)"/>
+            <ellipse cx="15" cy="10.5" rx="3" ry="1.8" transform="rotate(-28 15 10.5)" fill="#ffffff" opacity="0.7"/>
+            <rect x="13.5" y="24.5" width="9" height="3.2" rx="1.2" fill="url(#${uid}_metal)"/>
+            <rect x="14.5" y="28.3" width="7" height="2.6" rx="1.3" fill="url(#${uid}_dark)"/>`,
+          users: `
+            <circle cx="24" cy="12.5" r="4.5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <path d="M17.5 26.5C17.5 22.5 20.4 19.8 24 19.8C27.6 19.8 30.5 22.5 30.5 26.5V28H17.5V26.5Z" fill="url(#${uid}_dark)"/>
+            <circle cx="14" cy="12" r="5.2" fill="url(#${uid}_metal)" filter="url(#${uid}_sh)"/>
+            <path d="M5.5 28C5.5 23.2 9.3 19.8 14 19.8C18.7 19.8 22.5 23.2 22.5 28V29.5H5.5V28Z" fill="url(#${uid}_metal)" filter="url(#${uid}_sh)"/>`,
+          calendar: `
+            <rect x="5" y="8" width="26" height="23" rx="4.5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <rect x="5" y="6.5" width="26" height="21.5" rx="4.5" fill="url(#${uid}_metal)"/>
+            <path d="M5 11C5 8.5 7 6.5 9.5 6.5H26.5C29 6.5 31 8.5 31 11V13.5H5V11Z" fill="url(#${uid}_dark)"/>
+            <rect x="11" y="3.5" width="3" height="5.5" rx="1.5" fill="#ffffff"/>
+            <rect x="22" y="3.5" width="3" height="5.5" rx="1.5" fill="#ffffff"/>
+            <rect x="10" y="16.5" width="4.5" height="4" rx="1" fill="#1e293b" opacity="0.65"/>
+            <rect x="16" y="16.5" width="4.5" height="4" rx="1" fill="#1e293b" opacity="0.65"/>
+            <rect x="22" y="16.5" width="4.5" height="4" rx="1" fill="#1e293b" opacity="0.65"/>`,
+          coin: `
+            <ellipse cx="18" cy="25" rx="12" ry="5" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <ellipse cx="18" cy="22" rx="12" ry="5" fill="url(#${uid}_gold)"/>
+            <ellipse cx="18" cy="17.5" rx="12" ry="5" fill="#b45309"/>
+            <ellipse cx="18" cy="15.5" rx="12" ry="5" fill="url(#${uid}_gold)" filter="url(#${uid}_sh)"/>
+            <ellipse cx="18" cy="11" rx="12" ry="5" fill="url(#${uid}_gold)"/>
+            <ellipse cx="18" cy="10.2" rx="8.8" ry="3.3" fill="none" stroke="#ffffff" stroke-width="1" opacity="0.6"/>`,
+          chart: `
+            <rect x="5" y="29" width="26" height="2.8" rx="1.4" fill="url(#${uid}_dark)"/>
+            <rect x="7" y="18" width="5.5" height="10.5" rx="1.8" fill="url(#${uid}_dark)" filter="url(#${uid}_sh)"/>
+            <rect x="15.2" y="12" width="5.5" height="16.5" rx="1.8" fill="url(#${uid}_metal)" filter="url(#${uid}_sh)"/>
+            <rect x="23.5" y="6" width="5.5" height="22.5" rx="1.8" fill="url(#${uid}_gold)" filter="url(#${uid}_sh)"/>`,
+          link: `
+            <rect x="5" y="13.5" width="15" height="9" rx="4.5" transform="rotate(-30 12.5 18)" fill="none" stroke="url(#${uid}_metal)" stroke-width="3.6" filter="url(#${uid}_sh)"/>
+            <rect x="16" y="13.5" width="15" height="9" rx="4.5" transform="rotate(-30 23.5 18)" fill="none" stroke="url(#${uid}_accent)" stroke-width="3.6" filter="url(#${uid}_sh)"/>`,
+          search: `
+            <circle cx="15.5" cy="15.5" r="9" fill="rgba(255,255,255,0.12)" stroke="url(#${uid}_metal)" stroke-width="3" filter="url(#${uid}_sh)"/>
+            <path d="M22.5 22.5L29.5 29.5" stroke="url(#${uid}_accent)" stroke-width="4" stroke-linecap="round" filter="url(#${uid}_sh)"/>`
+        };
+
+        const body = shapes[key] || shapes.link;
+        return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">${defs}${body}</svg>`;
+      }
+
+      // ================= AUTH =================
+      toggleLoginPw.addEventListener('click', () => {
+        const isPw = loginPassword.type === 'password';
+        loginPassword.type = isPw ? 'text' : 'password';
+        toggleLoginPw.textContent = isPw ? 'Ẩn' : 'Hiện';
+      });
+
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const uname = loginUsername.value.trim().toLowerCase();
+        const pw = loginPassword.value;
+
+        const found = appData.users.find(
+          (u) => u.username.toLowerCase() === uname && u.password === pw
+        );
+
+        if (!found) {
+          loginError.textContent = 'Sai tên đăng nhập hoặc mật khẩu.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        if (!found.active) {
+          loginError.textContent = 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ Admin.';
+          loginError.classList.remove('hidden');
+          return;
+        }
+
+        loginError.classList.add('hidden');
+        loginUser(found);
+      });
+
+      function loginUser(user) {
+        currentUser = user;
+        try {
+          sessionStorage.setItem(SESSION_KEY, user.id);
+        } catch (e) {}
+        loginView.classList.add('hidden');
+        appView.classList.remove('hidden');
+        renderApp();
+      }
+
+      logoutBtn.addEventListener('click', () => {
+        currentUser = null;
+        try {
+          sessionStorage.removeItem(SESSION_KEY);
+        } catch (e) {}
+        loginForm.reset();
+        loginError.classList.add('hidden');
+        appView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+      });
+
+      // Restore session if user refreshes tab
+      (function restoreSession() {
+        try {
+          const savedId = sessionStorage.getItem(SESSION_KEY);
+          if (savedId) {
+            const user = appData.users.find((u) => u.id === savedId && u.active);
+            if (user) {
+              loginUser(user);
+            }
+          }
+        } catch (e) {}
+      })();
+
+      // ================= RENDER APP =================
+      function renderApp() {
+        if (!currentUser) return;
+
+        navUserName.textContent = currentUser.fullName;
+        navUserPosition.textContent = currentUser.position;
+        navRoleBadge.textContent = ROLE_LABEL[currentUser.role] || currentUser.role;
+        navRoleBadge.className = `role-badge role-${currentUser.role}`;
+
+        welcomeHeading.textContent = `Xin chào, ${currentUser.fullName}!`;
+        welcomeSub.textContent = `Chức vụ: ${currentUser.position} • Quyền truy cập: ${ROLE_LABEL[currentUser.role]}`;
+
+        updateSaveBanner();
+        renderLinks();
+
+        if (currentUser.role === 'admin') {
+          adminSection.classList.remove('hidden');
+          renderUsersTable();
+          renderLinksTable();
+        } else {
+          adminSection.classList.add('hidden');
+        }
+      }
+
+      function renderLinks() {
+        const query = linkSearchInput.value.trim().toLowerCase();
+        const userLevel = ROLE_LEVEL[currentUser.role] || 1;
+
+        const visibleLinks = appData.links.filter((lnk) => {
+          const reqLevel = ROLE_LEVEL[lnk.minRole] || 1;
+          if (userLevel < reqLevel) return false;
+          if (!query) return true;
+          return (
+            lnk.title.toLowerCase().includes(query) ||
+            (lnk.desc && lnk.desc.toLowerCase().includes(query)) ||
+            (lnk.category && lnk.category.toLowerCase().includes(query))
+          );
+        });
+
+        if (visibleLinks.length === 0) {
+          linksContainer.innerHTML = `
+            <div class="stat-box" style="text-align:center; padding: 36px; margin-bottom: 28px;">
+              <div style="margin-bottom: 10px; display:inline-flex;">${render3DIcon('search', 36)}</div>
+              <div style="font-weight: 600;">Không tìm thấy mục nào phù hợp</div>
+              <div style="font-size: 13px; color: var(--text-muted);">Thử nhập từ khóa khác.</div>
+            </div>
+          `;
+          return;
+        }
+
+        // Group by category preserving insertion order
+        const groups = new Map();
+        visibleLinks.forEach((lnk) => {
+          const cat = lnk.category || 'Khác';
+          if (!groups.has(cat)) groups.set(cat, []);
+          groups.get(cat).push(lnk);
+        });
+
+        // For Leader view, bring "Quản lý Leader" to the top
+        if (currentUser.role === 'leader' && groups.has('Quản lý Leader')) {
+          const leaderItems = groups.get('Quản lý Leader');
+          groups.delete('Quản lý Leader');
+          const reordered = new Map([['Quản lý Leader', leaderItems], ...groups]);
+          groups.clear();
+          reordered.forEach((v, k) => groups.set(k, v));
+        }
+
+        let html = '';
+        groups.forEach((items, category) => {
+          html += `
+            <section class="section">
+              <div class="section-header">
+                <h2 class="section-title">${escapeHtml(category)}</h2>
+              </div>
+              <div class="grid">
+          `;
+
+          items.forEach((item) => {
+            const isLeaderOnly = item.minRole === 'leader' || item.minRole === 'admin';
+            const hasSub = Array.isArray(item.subLinks) && item.subLinks.length > 0;
+            const roleTag = item.minRole === 'admin' ? 'ADMIN' : item.minRole === 'leader' ? 'LEADER+' : 'INTERN+';
+
+            let actionsHtml = '';
+            if (hasSub) {
+              actionsHtml = item.subLinks
+                .map(
+                  (sub) => `
+                  <a href="${escapeHtml(sub.url)}" target="_blank" rel="noopener noreferrer"
+                     class="btn ${sub.style === 'primary' ? 'btn-primary' : 'btn-secondary'}">
+                    ${escapeHtml(sub.label)} ↗
+                  </a>`
+                )
+                .join('');
+            } else {
+              actionsHtml = `
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                  Mở liên kết ↗
+                </a>
+              `;
+            }
+
+            html += `
+              <article class="link-card ${isLeaderOnly ? 'leader-card' : ''} ${hasSub ? 'commission-card' : ''}">
+                <div>
+                  <div class="link-card-top">
+                    <div class="card-icon">${render3DIcon(item.icon, 28)}</div>
+                    <span class="card-tag">${roleTag}</span>
+                  </div>
+                  <div style="margin-top: 14px;">
+                    <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                    <p class="card-desc">${escapeHtml(item.desc || '')}</p>
+                  </div>
+                </div>
+                <div class="card-actions">
+                  ${actionsHtml}
+                </div>
+              </article>
+            `;
+          });
+
+          html += `</div></section>`;
+        });
+
+        linksContainer.innerHTML = html;
+      }
+
+      linkSearchInput.addEventListener('input', renderLinks);
+
+      // ================= ADMIN: TABS & SAVE =================
+      saveHtmlBtn.addEventListener('click', saveUpdatedHtmlFile);
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const tab = btn.dataset.tab;
+          document.getElementById('tabUsers').classList.toggle('hidden', tab !== 'users');
+          document.getElementById('tabLinks').classList.toggle('hidden', tab !== 'links');
+        });
+      });
+
+      // ================= ADMIN: USERS =================
+      function renderUsersTable() {
+        const total = appData.users.length;
+        const interns = appData.users.filter((u) => u.role === 'intern').length;
+        const leaders = appData.users.filter((u) => u.role === 'leader').length;
+        const admins = appData.users.filter((u) => u.role === 'admin').length;
+
+        userStats.innerHTML = `
+          <div class="stat-box"><div class="stat-label">Tổng nhân sự</div><div class="stat-val">${total}</div></div>
+          <div class="stat-box"><div class="stat-label">Cấp 1: INTERN</div><div class="stat-val" style="color:#34d399;">${interns}</div></div>
+          <div class="stat-box"><div class="stat-label">Cấp 2: LEADER</div><div class="stat-val" style="color:#fbbf24;">${leaders}</div></div>
+          <div class="stat-box"><div class="stat-label">Cấp 3: ADMIN</div><div class="stat-val" style="color:#f472b6;">${admins}</div></div>
+        `;
+
+        const q = userSearchInput.value.trim().toLowerCase();
+        const roleFilter = userRoleFilter.value;
+
+        const filtered = appData.users.filter((u) => {
+          if (roleFilter !== 'all' && u.role !== roleFilter) return false;
+          if (!q) return true;
+          return (
+            u.fullName.toLowerCase().includes(q) ||
+            u.username.toLowerCase().includes(q) ||
+            u.position.toLowerCase().includes(q)
+          );
+        });
+
+        if (filtered.length === 0) {
+          usersTableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:24px;">Không có nhân viên nào phù hợp.</td></tr>`;
+          return;
+        }
+
+        usersTableBody.innerHTML = filtered
+          .map((u) => {
+            const isRevealed = revealedPasswords.has(u.id);
+            const pwDisplay = isRevealed ? escapeHtml(u.password) : '••••••••';
+            return `
+              <tr>
+                <td>
+                  <div style="font-weight:700;">${escapeHtml(u.fullName)}</div>
+                  <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(u.position)}</div>
+                </td>
+                <td><code>${escapeHtml(u.username)}</code></td>
+                <td>
+                  <span class="pw-cell">
+                    <span>${pwDisplay}</span>
+                    <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;" data-action="toggle-pw" data-id="${escapeHtml(u.id)}">
+                      ${isRevealed ? 'Ẩn' : 'Xem'}
+                    </button>
+                  </span>
+                </td>
+                <td><span class="role-badge role-${u.role}">${ROLE_LABEL[u.role]}</span></td>
+                <td>
+                  <span class="status-dot">
+                    <span class="dot ${u.active ? 'active' : 'locked'}"></span>
+                    ${u.active ? 'Hoạt động' : 'Tạm khóa'}
+                  </span>
+                </td>
+                <td style="text-align:right;">
+                  <div style="display:inline-flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-action="edit-user" data-id="${escapeHtml(u.id)}">Sửa</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-action="delete-user" data-id="${escapeHtml(u.id)}">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      userSearchInput.addEventListener('input', renderUsersTable);
+      userRoleFilter.addEventListener('change', renderUsersTable);
+
+      usersTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const { action, id } = btn.dataset;
+
+        if (action === 'toggle-pw') {
+          if (revealedPasswords.has(id)) revealedPasswords.delete(id);
+          else revealedPasswords.add(id);
+          renderUsersTable();
+        } else if (action === 'edit-user') {
+          openUserModal(id);
+        } else if (action === 'delete-user') {
+          deleteUser(id);
+        }
+      });
+
+      addUserBtn.addEventListener('click', () => openUserModal(null));
+
+      function openUserModal(userId) {
+        const isEdit = Boolean(userId);
+        document.getElementById('userModalTitle').textContent = isEdit ? 'Cập nhật nhân viên' : 'Thêm nhân viên mới';
+        document.getElementById('editUserId').value = userId || '';
+
+        if (isEdit) {
+          const u = appData.users.find((x) => x.id === userId);
+          if (!u) return;
+          document.getElementById('uFullName').value = u.fullName;
+          document.getElementById('uPosition').value = u.position;
+          document.getElementById('uUsername').value = u.username;
+          document.getElementById('uPassword').value = u.password;
+          document.getElementById('uRole').value = u.role;
+          document.getElementById('uActive').value = String(u.active);
+        } else {
+          userForm.reset();
+          document.getElementById('uRole').value = 'intern';
+          document.getElementById('uActive').value = 'true';
+        }
+
+        userModal.classList.remove('hidden');
+      }
+
+      userForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editUserId').value;
+        const fullName = document.getElementById('uFullName').value.trim();
+        const position = document.getElementById('uPosition').value.trim();
+        const username = document.getElementById('uUsername').value.trim();
+        const password = document.getElementById('uPassword').value;
+        const role = document.getElementById('uRole').value;
+        const active = document.getElementById('uActive').value === 'true';
+
+        const dup = appData.users.find(
+          (u) => u.username.toLowerCase() === username.toLowerCase() && u.id !== id
+        );
+        if (dup) {
+          showToast('Tên đăng nhập đã tồn tại!', 'error');
+          return;
+        }
+
+        if (id) {
+          const idx = appData.users.findIndex((u) => u.id === id);
+          if (idx === -1) return;
+
+          // Prevent removing last active admin
+          if (appData.users[idx].role === 'admin' && (role !== 'admin' || !active)) {
+            const otherAdmins = appData.users.filter((u) => u.id !== id && u.role === 'admin' && u.active);
+            if (otherAdmins.length === 0) {
+              showToast('Phải giữ lại ít nhất 1 tài khoản ADMIN đang hoạt động!', 'error');
+              return;
+            }
+          }
+
+          appData.users[idx] = { ...appData.users[idx], fullName, position, username, password, role, active };
+          if (currentUser.id === id) {
+            currentUser = appData.users[idx];
+          }
+          showToast('Đã cập nhật thông tin nhân viên.', 'success');
+        } else {
+          const newUser = {
+            id: 'u_' + Date.now(),
+            fullName,
+            position,
+            username,
+            password,
+            role,
+            active
+          };
+          appData.users.push(newUser);
+          showToast('Đã thêm nhân viên mới.', 'success');
+        }
+
+        persistData(true);
+        userModal.classList.add('hidden');
+        renderApp();
+      });
+
+      function deleteUser(id) {
+        if (currentUser && currentUser.id === id) {
+          showToast('Không thể tự xóa tài khoản đang đăng nhập!', 'error');
+          return;
+        }
+        const target = appData.users.find((u) => u.id === id);
+        if (!target) return;
+
+        if (target.role === 'admin') {
+          const otherAdmins = appData.users.filter((u) => u.id !== id && u.role === 'admin' && u.active);
+          if (otherAdmins.length === 0) {
+            showToast('Không thể xóa tài khoản ADMIN cuối cùng!', 'error');
+            return;
+          }
+        }
+
+        if (!confirm(`Xác nhận xóa nhân viên "${target.fullName}" (${target.username})?`)) return;
+
+        appData.users = appData.users.filter((u) => u.id !== id);
+        persistData(true);
+        renderUsersTable();
+        showToast('Đã xóa nhân viên.', 'info');
+      }
+
+      // ================= ADMIN: LINKS =================
+      function renderLinksTable() {
+        linksTableBody.innerHTML = appData.links
+          .map((lnk) => {
+            const hasSub = Array.isArray(lnk.subLinks) && lnk.subLinks.length > 0;
+            const urlText = hasSub
+              ? lnk.subLinks.map((s) => `${s.label}: ${s.url}`).join(' | ')
+              : lnk.url;
+            return `
+              <tr>
+                <td>
+                  <div style="font-weight:700; display:flex; align-items:center; gap:8px;">
+                    <span style="display:inline-flex; flex-shrink:0;">${render3DIcon(lnk.icon, 20)}</span>
+                    <span>${escapeHtml(lnk.title)}</span>
+                  </div>
+                  <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(lnk.desc || '')}</div>
+                </td>
+                <td>${escapeHtml(lnk.category || 'Khác')}</td>
+                <td><span class="role-badge role-${lnk.minRole}">${ROLE_LABEL[lnk.minRole]}</span></td>
+                <td style="max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(urlText)}">
+                  <span style="font-size:12px; color:#93c5fd;">${escapeHtml(urlText)}</span>
+                </td>
+                <td style="text-align:right;">
+                  <div style="display:inline-flex; gap:6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" data-link-action="edit" data-id="${escapeHtml(lnk.id)}">Sửa</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-link-action="delete" data-id="${escapeHtml(lnk.id)}">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      linksTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-link-action]');
+        if (!btn) return;
+        const action = btn.dataset.linkAction;
+        const id = btn.dataset.id;
+
+        if (action === 'edit') {
+          openLinkModal(id);
+        } else if (action === 'delete') {
+          const target = appData.links.find((l) => l.id === id);
+          if (!target) return;
+          if (!confirm(`Xóa nút "${target.title}"?`)) return;
+          appData.links = appData.links.filter((l) => l.id !== id);
+          persistData(true);
+          renderLinks();
+          renderLinksTable();
+          showToast('Đã xóa nút.', 'info');
+        }
+      });
+
+      addLinkBtn.addEventListener('click', () => openLinkModal(null));
+
+      function openLinkModal(linkId) {
+        const isEdit = Boolean(linkId);
+        document.getElementById('linkModalTitle').textContent = isEdit ? 'Chỉnh sửa nút / Link' : 'Thêm nút / Link mới';
+        document.getElementById('editLinkId').value = linkId || '';
+
+        const singleUrlGroup = document.getElementById('singleUrlGroup');
+        const subLinksNote = document.getElementById('subLinksNote');
+        const lUrl = document.getElementById('lUrl');
+
+        if (isEdit) {
+          const lnk = appData.links.find((l) => l.id === linkId);
+          if (!lnk) return;
+          document.getElementById('lTitle').value = lnk.title;
+          document.getElementById('lDesc').value = lnk.desc || '';
+          document.getElementById('lCategory').value = lnk.category || '';
+          document.getElementById('lIcon').value = normalizeIconKey(lnk.icon);
+          document.getElementById('lMinRole').value = lnk.minRole || 'intern';
+
+          if (Array.isArray(lnk.subLinks) && lnk.subLinks.length >= 2) {
+            singleUrlGroup.classList.add('hidden');
+            lUrl.required = false;
+            subLinksNote.classList.remove('hidden');
+            document.getElementById('lSubUrl1').value = lnk.subLinks[0].url;
+            document.getElementById('lSubUrl2').value = lnk.subLinks[1].url;
+          } else {
+            singleUrlGroup.classList.remove('hidden');
+            lUrl.required = true;
+            lUrl.value = lnk.url || '';
+            subLinksNote.classList.add('hidden');
+          }
+        } else {
+          linkForm.reset();
+          document.getElementById('lIcon').value = 'link';
+          document.getElementById('lMinRole').value = 'intern';
+          singleUrlGroup.classList.remove('hidden');
+          lUrl.required = true;
+          subLinksNote.classList.add('hidden');
+        }
+
+        linkModal.classList.remove('hidden');
+      }
+
+      linkForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editLinkId').value;
+        const title = document.getElementById('lTitle').value.trim();
+        const desc = document.getElementById('lDesc').value.trim();
+        const category = document.getElementById('lCategory').value.trim();
+        const icon = document.getElementById('lIcon').value || 'link';
+        const minRole = document.getElementById('lMinRole').value;
+        const url = document.getElementById('lUrl').value.trim();
+
+        if (id) {
+          const idx = appData.links.findIndex((l) => l.id === id);
+          if (idx === -1) return;
+          const existing = appData.links[idx];
+          if (Array.isArray(existing.subLinks) && existing.subLinks.length >= 2) {
+            existing.subLinks[0].url = document.getElementById('lSubUrl1').value.trim();
+            existing.subLinks[1].url = document.getElementById('lSubUrl2').value.trim();
+            appData.links[idx] = { ...existing, title, desc, category, icon, minRole };
+          } else {
+            appData.links[idx] = { ...existing, title, desc, category, icon, minRole, url };
+          }
+          showToast('Đã cập nhật nút.', 'success');
+        } else {
+          appData.links.push({
+            id: 'lnk_' + Date.now(),
+            title,
+            desc,
+            category,
+            icon,
+            minRole,
+            url
+          });
+          showToast('Đã thêm nút mới.', 'success');
+        }
+
+        persistData(true);
+        linkModal.classList.add('hidden');
+        renderLinks();
+        renderLinksTable();
+      });
+
+      // Close modals
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.getElementById(btn.dataset.close).classList.add('hidden');
+        });
+      });
+
+      [userModal, linkModal].forEach((modal) => {
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
