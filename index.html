@@ -1433,6 +1433,63 @@
         admin: 'Cấp 3: ADMIN'
       };
 
+      // =========================================================================
+      // CẤU HÌNH SUPABASE (Dán Project URL và anon public key của bạn vào đây)
+      // =========================================================================
+      const SUPABASE_CONFIG = {
+        url: 'https://yelqaslgryolesouniuo.supabase.co',
+        anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InllbHFhc2xncnlvbGVzb3VuaXVvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MDA3NzEsImV4cCI6MjExMjE3Njc3MX0.NB-tYYvgdxgGz2UrYSV8qtSSd51uzS-i1y92OqRhae8'
+      };
+
+      const isSupabaseEnabled = () =>
+        Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.url.trim() && SUPABASE_CONFIG.anonKey && SUPABASE_CONFIG.anonKey.trim());
+
+      const SB_TOKEN_KEY = 'upmedia_portal_sb_token_v1';
+
+      const ERROR_VI = {
+        INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu.',
+        ACCOUNT_LOCKED: 'Tài khoản này đang bị tạm khóa. Vui lòng liên hệ Admin.',
+        UNAUTHORIZED: 'Phiên đăng nhập không hợp lệ.',
+        SESSION_EXPIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+        FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
+        DUPLICATE_USERNAME: 'Tên đăng nhập đã tồn tại!',
+        LAST_ADMIN: 'Phải giữ lại ít nhất 1 tài khoản ADMIN đang hoạt động!',
+        CANNOT_DELETE_SELF: 'Không thể tự xóa tài khoản đang đăng nhập!',
+        PASSWORD_REQUIRED: 'Vui lòng nhập mật khẩu cho tài khoản mới.',
+        USER_NOT_FOUND: 'Không tìm thấy nhân viên.'
+      };
+
+      async function supabaseRpc(fnName, params = {}) {
+        const base = SUPABASE_CONFIG.url.trim().replace(/\/+$/, '');
+        const key = SUPABASE_CONFIG.anonKey.trim();
+        const res = await fetch(`${base}/rest/v1/rpc/${fnName}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': key,
+            'Authorization': `Bearer ${key}`
+          },
+          body: JSON.stringify(params)
+        });
+
+        const text = await res.text();
+        let data = null;
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch (e) {
+          data = { message: text };
+        }
+
+        if (!res.ok) {
+          const code = (data && (data.message || data.error_description || data.hint)) || 'REQUEST_FAILED';
+          const friendly = ERROR_VI[code] || `Lỗi kết nối Supabase: ${code}`;
+          const err = new Error(friendly);
+          err.code = code;
+          throw err;
+        }
+        return data;
+      }
+
       let appData = loadInitialData();
       let currentUser = null;
       let hasUnsavedFileChanges = false;
@@ -1517,6 +1574,14 @@
           return;
         }
         adminSaveBanner.classList.remove('hidden');
+        if (isSupabaseEnabled()) {
+          adminSaveBanner.classList.add('synced');
+          saveBannerTitle.textContent = 'Đã kết nối Cơ sở dữ liệu Supabase';
+          saveBannerDesc.textContent = 'Mọi thao tác thêm, xóa, sửa nhân viên và đường dẫn được đồng bộ trực tiếp lên hệ thống cho tất cả thiết bị.';
+          saveHtmlBtn.classList.add('hidden');
+          return;
+        }
+        saveHtmlBtn.classList.remove('hidden');
         if (hasUnsavedFileChanges) {
           adminSaveBanner.classList.remove('synced');
           saveBannerTitle.textContent = 'Có thay đổi chưa được lưu vào file HTML';
@@ -1719,13 +1784,34 @@
         toggleLoginPw.textContent = isPw ? 'Ẩn' : 'Hiện';
       });
 
-      loginForm.addEventListener('submit', (e) => {
+      loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const uname = loginUsername.value.trim().toLowerCase();
+        const uname = loginUsername.value.trim();
         const pw = loginPassword.value;
+        const submitBtn = loginForm.querySelector('button[type="submit"]');
+
+        if (isSupabaseEnabled()) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Đang đăng nhập...';
+          try {
+            const res = await supabaseRpc('portal_login', { p_username: uname, p_password: pw });
+            localStorage.setItem(SB_TOKEN_KEY, res.token);
+            const ws = await supabaseRpc('portal_get_workspace', { p_token: res.token });
+            appData.links = ws.links || [];
+            loginError.classList.add('hidden');
+            await loginUser(ws.user);
+          } catch (err) {
+            loginError.textContent = err.message || 'Đăng nhập thất bại.';
+            loginError.classList.remove('hidden');
+          } finally {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Đăng nhập';
+          }
+          return;
+        }
 
         const found = appData.users.find(
-          (u) => u.username.toLowerCase() === uname && u.password === pw
+          (u) => u.username.toLowerCase() === uname.toLowerCase() && u.password === pw
         );
 
         if (!found) {
@@ -1744,17 +1830,24 @@
         loginUser(found);
       });
 
-      function loginUser(user) {
+      async function loginUser(user) {
         currentUser = user;
         try {
           sessionStorage.setItem(SESSION_KEY, user.id);
         } catch (e) {}
         loginView.classList.add('hidden');
         appView.classList.remove('hidden');
-        renderApp();
+        await renderApp();
       }
 
-      logoutBtn.addEventListener('click', () => {
+      logoutBtn.addEventListener('click', async () => {
+        if (isSupabaseEnabled()) {
+          const token = localStorage.getItem(SB_TOKEN_KEY);
+          localStorage.removeItem(SB_TOKEN_KEY);
+          if (token) {
+            supabaseRpc('portal_logout', { p_token: token }).catch(() => {});
+          }
+        }
         currentUser = null;
         try {
           sessionStorage.removeItem(SESSION_KEY);
@@ -1766,7 +1859,19 @@
       });
 
       // Restore session if user refreshes tab
-      (function restoreSession() {
+      (async function restoreSession() {
+        if (isSupabaseEnabled()) {
+          const token = localStorage.getItem(SB_TOKEN_KEY);
+          if (!token) return;
+          try {
+            const ws = await supabaseRpc('portal_get_workspace', { p_token: token });
+            appData.links = ws.links || [];
+            await loginUser(ws.user);
+          } catch (e) {
+            localStorage.removeItem(SB_TOKEN_KEY);
+          }
+          return;
+        }
         try {
           const savedId = sessionStorage.getItem(SESSION_KEY);
           if (savedId) {
@@ -1779,7 +1884,7 @@
       })();
 
       // ================= RENDER APP =================
-      function renderApp() {
+      async function renderApp() {
         if (!currentUser) return;
 
         navUserName.textContent = currentUser.fullName;
@@ -1795,6 +1900,14 @@
 
         if (currentUser.role === 'admin') {
           adminSection.classList.remove('hidden');
+          if (isSupabaseEnabled()) {
+            try {
+              const token = localStorage.getItem(SB_TOKEN_KEY);
+              appData.users = await supabaseRpc('portal_admin_list_users', { p_token: token });
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+          }
           renderUsersTable();
           renderLinksTable();
         } else {
@@ -1963,12 +2076,15 @@
                 </td>
                 <td><code>${escapeHtml(u.username)}</code></td>
                 <td>
-                  <span class="pw-cell">
-                    <span>${pwDisplay}</span>
-                    <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;" data-action="toggle-pw" data-id="${escapeHtml(u.id)}">
-                      ${isRevealed ? 'Ẩn' : 'Xem'}
-                    </button>
-                  </span>
+                  ${isSupabaseEnabled()
+                    ? '<span style="font-size:12px; color:var(--text-muted);">•••••••• (Đã mã hóa)</span>'
+                    : `<span class="pw-cell">
+                        <span>${pwDisplay}</span>
+                        <button type="button" class="btn btn-secondary btn-sm" style="padding:3px 8px; font-size:11px;" data-action="toggle-pw" data-id="${escapeHtml(u.id)}">
+                          ${isRevealed ? 'Ẩn' : 'Xem'}
+                        </button>
+                      </span>`
+                  }
                 </td>
                 <td><span class="role-badge role-${u.role}">${ROLE_LABEL[u.role]}</span></td>
                 <td>
@@ -2014,6 +2130,7 @@
         const isEdit = Boolean(userId);
         document.getElementById('userModalTitle').textContent = isEdit ? 'Cập nhật nhân viên' : 'Thêm nhân viên mới';
         document.getElementById('editUserId').value = userId || '';
+        const pwInput = document.getElementById('uPassword');
 
         if (isEdit) {
           const u = appData.users.find((x) => x.id === userId);
@@ -2021,11 +2138,21 @@
           document.getElementById('uFullName').value = u.fullName;
           document.getElementById('uPosition').value = u.position;
           document.getElementById('uUsername').value = u.username;
-          document.getElementById('uPassword').value = u.password;
+          if (isSupabaseEnabled()) {
+            pwInput.value = '';
+            pwInput.required = false;
+            pwInput.placeholder = 'Để trống nếu giữ nguyên mật khẩu cũ';
+          } else {
+            pwInput.value = u.password || '';
+            pwInput.required = true;
+            pwInput.placeholder = 'Nhập mật khẩu...';
+          }
           document.getElementById('uRole').value = u.role;
           document.getElementById('uActive').value = String(u.active);
         } else {
           userForm.reset();
+          pwInput.required = true;
+          pwInput.placeholder = 'Nhập mật khẩu...';
           document.getElementById('uRole').value = 'intern';
           document.getElementById('uActive').value = 'true';
         }
@@ -2033,7 +2160,7 @@
         userModal.classList.remove('hidden');
       }
 
-      userForm.addEventListener('submit', (e) => {
+      userForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('editUserId').value;
         const fullName = document.getElementById('uFullName').value.trim();
@@ -2042,6 +2169,31 @@
         const password = document.getElementById('uPassword').value;
         const role = document.getElementById('uRole').value;
         const active = document.getElementById('uActive').value === 'true';
+
+        if (isSupabaseEnabled()) {
+          try {
+            const token = localStorage.getItem(SB_TOKEN_KEY);
+            const saved = await supabaseRpc('portal_admin_upsert_user', {
+              p_token: token,
+              p_id: id || null,
+              p_username: username,
+              p_password: password || null,
+              p_full_name: fullName,
+              p_position: position,
+              p_role: role,
+              p_active: active
+            });
+            if (currentUser.id === saved.id) {
+              currentUser = saved;
+            }
+            userModal.classList.add('hidden');
+            showToast(id ? 'Đã cập nhật nhân viên lên Supabase.' : 'Đã thêm nhân viên mới lên Supabase.', 'success');
+            await renderApp();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
 
         const dup = appData.users.find(
           (u) => u.username.toLowerCase() === username.toLowerCase() && u.id !== id
@@ -2088,13 +2240,27 @@
         renderApp();
       });
 
-      function deleteUser(id) {
+      async function deleteUser(id) {
         if (currentUser && currentUser.id === id) {
           showToast('Không thể tự xóa tài khoản đang đăng nhập!', 'error');
           return;
         }
         const target = appData.users.find((u) => u.id === id);
         if (!target) return;
+
+        if (!confirm(`Xác nhận xóa nhân viên "${target.fullName}" (${target.username})?`)) return;
+
+        if (isSupabaseEnabled()) {
+          try {
+            const token = localStorage.getItem(SB_TOKEN_KEY);
+            await supabaseRpc('portal_admin_delete_user', { p_token: token, p_id: id });
+            showToast('Đã xóa nhân viên khỏi Supabase.', 'info');
+            await renderApp();
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
 
         if (target.role === 'admin') {
           const otherAdmins = appData.users.filter((u) => u.id !== id && u.role === 'admin' && u.active);
@@ -2103,8 +2269,6 @@
             return;
           }
         }
-
-        if (!confirm(`Xác nhận xóa nhân viên "${target.fullName}" (${target.username})?`)) return;
 
         appData.users = appData.users.filter((u) => u.id !== id);
         persistData(true);
@@ -2146,7 +2310,7 @@
           .join('');
       }
 
-      linksTableBody.addEventListener('click', (e) => {
+      linksTableBody.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-link-action]');
         if (!btn) return;
         const action = btn.dataset.linkAction;
@@ -2158,6 +2322,22 @@
           const target = appData.links.find((l) => l.id === id);
           if (!target) return;
           if (!confirm(`Xóa nút "${target.title}"?`)) return;
+
+          if (isSupabaseEnabled()) {
+            try {
+              const token = localStorage.getItem(SB_TOKEN_KEY);
+              await supabaseRpc('portal_admin_delete_link', { p_token: token, p_id: id });
+              const ws = await supabaseRpc('portal_get_workspace', { p_token: token });
+              appData.links = ws.links || [];
+              renderLinks();
+              renderLinksTable();
+              showToast('Đã xóa nút trên Supabase.', 'info');
+            } catch (err) {
+              showToast(err.message, 'error');
+            }
+            return;
+          }
+
           appData.links = appData.links.filter((l) => l.id !== id);
           persistData(true);
           renderLinks();
@@ -2210,7 +2390,7 @@
         linkModal.classList.remove('hidden');
       }
 
-      linkForm.addEventListener('submit', (e) => {
+      linkForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('editLinkId').value;
         const title = document.getElementById('lTitle').value.trim();
@@ -2219,6 +2399,40 @@
         const icon = document.getElementById('lIcon').value || 'link';
         const minRole = document.getElementById('lMinRole').value;
         const url = document.getElementById('lUrl').value.trim();
+
+        if (isSupabaseEnabled()) {
+          try {
+            const token = localStorage.getItem(SB_TOKEN_KEY);
+            const existing = id ? appData.links.find((l) => l.id === id) : null;
+            let subLinks = null;
+            if (existing && Array.isArray(existing.subLinks) && existing.subLinks.length >= 2) {
+              subLinks = [
+                { ...existing.subLinks[0], url: document.getElementById('lSubUrl1').value.trim() },
+                { ...existing.subLinks[1], url: document.getElementById('lSubUrl2').value.trim() }
+              ];
+            }
+            await supabaseRpc('portal_admin_upsert_link', {
+              p_token: token,
+              p_id: id || null,
+              p_title: title,
+              p_description: desc,
+              p_url: subLinks ? '' : url,
+              p_sub_links: subLinks,
+              p_min_role: minRole,
+              p_category: category,
+              p_icon: icon
+            });
+            const ws = await supabaseRpc('portal_get_workspace', { p_token: token });
+            appData.links = ws.links || [];
+            linkModal.classList.add('hidden');
+            renderLinks();
+            renderLinksTable();
+            showToast(id ? 'Đã cập nhật nút lên Supabase.' : 'Đã thêm nút mới lên Supabase.', 'success');
+          } catch (err) {
+            showToast(err.message, 'error');
+          }
+          return;
+        }
 
         if (id) {
           const idx = appData.links.findIndex((l) => l.id === id);
